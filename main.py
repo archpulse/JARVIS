@@ -1405,7 +1405,10 @@ def ai_process_worker(
             ui_events_queue.put(("log", "❌ ERROR: API KEY MISSING"))
             return
 
-        client = genai.Client(api_key=api_key, http_options={"api_version": "v1alpha"})
+        client = genai.Client(
+            api_key=api_key,
+            http_options={"api_version": API_VERSION},
+        )
         actual_city = city if city.strip() else DEFAULT_CITY
 
         get_city_time_info_tool = TOOLS_MAPPING.get("get_city_time_info")

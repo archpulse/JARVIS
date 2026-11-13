@@ -12,8 +12,8 @@ Use [`.env.example`](../.env.example) as the starting point for local overrides.
 
 ## Runtime Defaults
 
-- `JARVIS_MODEL_ID`
-- `JARVIS_API_VERSION`
+- `JARVIS_MODEL_ID` (default: `gemini-3.8-live`)
+- `JARVIS_API_VERSION` (default: `v1beta`)
 - `JARVIS_VERSION`
 - `JARVIS_PLUGIN_DAILY_LIMIT`
 - `JARVIS_AUDIO_IN_RATE`

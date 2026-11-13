@@ -9,8 +9,8 @@ DEFAULT_SETTINGS_FILE_NAME = "settings.json"
 DEFAULT_ENV_FILE_NAME = ".env"
 DEFAULT_MEMORY_DB_NAME = "memory.db"
 
-DEFAULT_MODEL_ID = "gemini-3.1-flash-live-preview"
-DEFAULT_API_VERSION = "v1alpha"
+DEFAULT_MODEL_ID = "gemini-3.8-live"
+DEFAULT_API_VERSION = "v1beta"
 DEFAULT_VERSION = "1.2.2"
 DEFAULT_PLUGIN_DAILY_LIMIT = 250
 

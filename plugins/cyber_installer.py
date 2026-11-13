@@ -262,7 +262,10 @@ def _ai_security_review(code: str):
         f"Code:\n```python\n{code}\n```"
     )
 
-    client = genai.Client(api_key=api_key, http_options={"api_version": "v1alpha"})
+    client = genai.Client(
+        api_key=api_key,
+        http_options={"api_version": cfg.api_version()},
+    )
     text = ""
     used_model = ""
     last_error = None
