@@ -86,39 +86,6 @@ def get_system_stats():
     return f"System status: CPU: {cpu}%, RAM: {mem}%"
 
 
-def media_play_pause():
-    """Toggle active media playback via MPRIS/playerctl."""
-    if not _command_exists("playerctl"):
-        return "Media control unavailable: install playerctl."
-    result = _run_command(["playerctl", "play-pause"])
-    if result.returncode == 0:
-        return "Media: Play/Pause"
-    err = (result.stderr or result.stdout or "").strip()
-    return f"Media control failed: {err or 'no active player'}"
-
-
-def media_next():
-    """Switch to the next track via MPRIS/playerctl."""
-    if not _command_exists("playerctl"):
-        return "Media control unavailable: install playerctl."
-    result = _run_command(["playerctl", "next"])
-    if result.returncode == 0:
-        return "Media: Next track"
-    err = (result.stderr or result.stdout or "").strip()
-    return f"Media control failed: {err or 'no active player'}"
-
-
-def media_prev():
-    """Switch to the previous track via MPRIS/playerctl."""
-    if not _command_exists("playerctl"):
-        return "Media control unavailable: install playerctl."
-    result = _run_command(["playerctl", "previous"])
-    if result.returncode == 0:
-        return "Media: Previous track"
-    err = (result.stderr or result.stdout or "").strip()
-    return f"Media control failed: {err or 'no active player'}"
-
-
 def set_volume(action: str):
     """Change volume using wpctl (PipeWire) or pactl (PulseAudio)."""
     direction = (action or "").strip().lower()
@@ -237,9 +204,6 @@ def register_plugin():
         open_website,
         run_app,
         get_system_stats,
-        media_play_pause,
-        media_next,
-        media_prev,
         set_volume,
         get_city_time_info,
         standby_mode,
@@ -250,9 +214,6 @@ def register_plugin():
         "open_website": open_website,
         "run_app": run_app,
         "get_system_stats": get_system_stats,
-        "media_play_pause": media_play_pause,
-        "media_next": media_next,
-        "media_prev": media_prev,
         "set_volume": set_volume,
         "get_city_time_info": get_city_time_info,
         "standby_mode": standby_mode,

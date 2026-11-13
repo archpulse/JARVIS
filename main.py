@@ -70,6 +70,39 @@ def load_dynamic_plugins(plugins_dir="plugins"):
 
     dynamic_tools_list = []
     dynamic_tools_mapping = {}
+    registered_tool_owners = {}
+
+    def merge_plugin_exports(module_name, tools, mapping):
+        """Add a plugin's tools, skipping names already registered.
+
+        Gemini rejects a function declaration list containing duplicate names
+        with "1007 Duplicate function declaration found", so the loader must
+        enforce uniqueness even when two plugins export the same function name.
+        """
+        accepted_names = set()
+        for tool in tools:
+            name = getattr(tool, "__name__", "")
+            if not name:
+                print(f"⚠️ Plugin {module_name}: skipping unnamed tool {tool!r}")
+                continue
+
+            owner = registered_tool_owners.get(name)
+            if owner is not None:
+                print(
+                    f"⚠️ Plugin {module_name}: skipping duplicate tool '{name}' "
+                    f"(already registered by {owner})"
+                )
+                continue
+
+            registered_tool_owners[name] = module_name
+            accepted_names.add(name)
+            dynamic_tools_list.append(tool)
+
+        # Only keep mappings for tools accepted from this plugin, so a
+        # skipped duplicate cannot overwrite a working implementation.
+        for name, func in mapping.items():
+            if name in accepted_names:
+                dynamic_tools_mapping[name] = func
 
     if not os.path.exists(plugins_dir):
         os.makedirs(plugins_dir)
@@ -88,8 +121,11 @@ def load_dynamic_plugins(plugins_dir="plugins"):
                     and _PLUGIN_CACHE[filepath]["mtime"] == mtime
                 ):
                     cached_data = _PLUGIN_CACHE[filepath]
-                    dynamic_tools_list.extend(cached_data["tools"])
-                    dynamic_tools_mapping.update(cached_data["mapping"])
+                    merge_plugin_exports(
+                        module_name,
+                        cached_data["tools"],
+                        cached_data["mapping"],
+                    )
                     continue
 
                 # Otherwise load or reload the plugin module from disk.
@@ -109,8 +145,7 @@ def load_dynamic_plugins(plugins_dir="plugins"):
                         "mapping": t_map,
                     }
 
-                    dynamic_tools_list.extend(t_list)
-                    dynamic_tools_mapping.update(t_map)
+                    merge_plugin_exports(module_name, t_list, t_map)
                     print(f"📦 Plugin loaded/updated: {module_name}")
             except Exception as e:
                 print(f"❌ Error loading plugin {module_name}: {e}")
